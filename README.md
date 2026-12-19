@@ -28,7 +28,11 @@ It is safe to re-run: every step skips itself if it is already done.
 ```sh
 ./rebuild.sh                 # apply your changes
 ./rebuild.sh --show-trace    # same, with a full error trace when eval fails
-./rebuild.sh --dry-run       # build and report what would change, without activating
+
+# List what would be built and downloaded, without building or activating.
+# No sudo needed. (`./rebuild.sh --dry-run` prints the same list, then fails,
+# because darwin-rebuild still tries to switch to the system it did not build.)
+nix build --dry-run .#darwinConfigurations.mac.system
 ```
 
 **Commit or at least `git add` new files before rebuilding.** Flakes only see

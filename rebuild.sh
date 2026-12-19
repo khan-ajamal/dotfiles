@@ -27,5 +27,6 @@ fi
 # so resolve the binary here and invoke the absolute path.
 DARWIN_REBUILD="$(command -v darwin-rebuild)"
 
-# "$@" lets you pass --show-trace, or swap switch for build to test without activating.
+# "$@" passes extra flags such as --show-trace through. The action is always
+# switch; to preview without activating, see "Day to day" in README.md.
 exec sudo "$DARWIN_REBUILD" switch --flake "$DIR#mac" "$@"
