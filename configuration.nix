@@ -120,6 +120,9 @@ in
 	    	onActivation.cleanup = "uninstall";
 	    	onActivation.autoUpdate = true;
 		onActivation.upgrade = true;
+		# brew bundle hides install output by default, so big cask downloads
+		# look stuck. --verbose shows download progress.
+		onActivation.extraFlags = [ "--verbose" ];
 		enableZshIntegration = true;
 
 		# MongoDB ships its tools from its own tap, not homebrew-core.
