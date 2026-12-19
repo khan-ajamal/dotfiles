@@ -46,11 +46,39 @@ sudo darwin-rebuild --list-generations
 sudo darwin-rebuild --rollback
 ```
 
-Update the pinned inputs (nixpkgs, home-manager, ...):
+## Updating
+
+`./rebuild.sh` only applies what `flake.lock` pins; it updates nothing except
+Homebrew, which `onActivation.upgrade` refreshes on every rebuild. Everything
+else is updated by hand, in this order:
 
 ```sh
-nix flake update && ./rebuild.sh
+# 1. Nix itself. Determinate manages it outside the flake (nix.enable = false),
+#    so a rebuild never touches it.
+sudo determinate-nixd upgrade
+nix --version
+
+# 2. The pinned inputs (nixpkgs, home-manager, nix-darwin, nix-homebrew).
+#    Only rewrites flake.lock; nothing on the machine changes yet.
+nix flake update
+
+# 3. Optional: see what will change, then apply it.
+nix build --dry-run .#darwinConfigurations.mac.system
+./rebuild.sh
+
+# 4. Commit the new lock.
+git add flake.lock
+git commit -m "Update flake inputs"
 ```
+
+If the rebuild breaks something, `sudo darwin-rebuild --rollback` goes back.
+
+`nix flake update` stays on the current release branch (`26.05`), which only
+gets fixes, so tools like mise stay at the version the release shipped with.
+Moving to a new release (e.g. `26.11`) means changing the three branch names in
+`flake.nix` and the one in `bootstrap.sh`, then running the steps above. Wait
+until the `nixpkgs-<release>-darwin` branch exists; it appears a little after
+the release itself.
 
 ## Layout
 
